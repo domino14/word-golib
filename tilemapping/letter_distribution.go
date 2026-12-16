@@ -3,6 +3,7 @@ package tilemapping
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -23,14 +24,19 @@ type LetterDistribution struct {
 
 func ScanLetterDistribution(data io.Reader) (*LetterDistribution, error) {
 	r := csv.NewReader(data)
+	// A fifth field is optional.
+	r.FieldsPerRecord = -1
 	dist := []uint8{}
 	ptValues := []int{}
 	vowels := []MachineLetter{}
 	alph := &TileMapping{}
 	alph.Init()
-	// letter,quantity,value,vowel
+	// letter,quantity,value,vowel[,from]: from names the rack tile a
+	// letter only played on the board is played from (OMGNums' choice
+	// tiles), and is empty for every other letter.
 	idx := 0
 	letters := []string{}
+	from := []string{}
 	for {
 		record, err := r.Read()
 		if err == io.EOF {
@@ -39,7 +45,15 @@ func ScanLetterDistribution(data io.Reader) (*LetterDistribution, error) {
 		if err != nil {
 			return nil, err
 		}
+		if len(record) < 4 {
+			return nil, fmt.Errorf("letter distribution line %v: want at least 4 fields", record)
+		}
 		letter := record[0]
+		f := ""
+		if len(record) > 4 {
+			f = record[4]
+		}
+		from = append(from, f)
 		n, err := strconv.Atoi(record[1])
 		if err != nil {
 			return nil, err
@@ -61,6 +75,9 @@ func ScanLetterDistribution(data io.Reader) (*LetterDistribution, error) {
 		idx++
 	}
 	alph.Reconcile(letters)
+	if err := alph.setRackLetters(from); err != nil {
+		return nil, err
+	}
 	return newLetterDistribution(alph, dist, ptValues, vowels), nil
 }
 

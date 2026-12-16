@@ -26,6 +26,16 @@ func SortMW(l MachineWord) {
 // Returns the remaining tiles (leave) after removal, or an error if the rack doesn't contain
 // the tiles to be removed.
 func Leave(rack MachineWord, tilesToRemove MachineWord, zeroIsPlaythrough bool) (MachineWord, error) {
+	return leave(nil, rack, tilesToRemove, zeroIsPlaythrough)
+}
+
+// Leave is Leave for this alphabet: a letter only played on the board
+// comes off the rack as the tile it is played from (RackLetter).
+func (rm *TileMapping) Leave(rack MachineWord, tilesToRemove MachineWord, zeroIsPlaythrough bool) (MachineWord, error) {
+	return leave(rm, rack, tilesToRemove, zeroIsPlaythrough)
+}
+
+func leave(rm *TileMapping, rack MachineWord, tilesToRemove MachineWord, zeroIsPlaythrough bool) (MachineWord, error) {
 
 	rackletters := map[MachineLetter]int{}
 	for _, l := range rack {
@@ -44,6 +54,8 @@ func Leave(rack MachineWord, tilesToRemove MachineWord, zeroIsPlaythrough bool) 
 			}
 			// it's a designated blank on the board, count as undesignated blank in rack
 			t = 0
+		} else if rm != nil {
+			t = rm.RackLetter(t)
 		}
 		if rackletters[t] != 0 {
 			rackletters[t]--

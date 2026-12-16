@@ -65,7 +65,7 @@ func (r *Rack) setFromStr(rack string) {
 	} else {
 		r.Clear()
 	}
-	mls, err := ToMachineLetters(rack, r.Alphabet())
+	mls, err := ToRackLetters(rack, r.Alphabet())
 	if err != nil {
 		log.Error().AnErr("err", err).Msg("unable to convert rack")
 		return
