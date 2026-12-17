@@ -50,7 +50,7 @@ func (da *KWGAnagrammer) InitForString(kwg *KWG, tiles string) error {
 	da.queryLength = 0
 	alph := kwg.GetAlphabet()
 
-	mls, err := tilemapping.ToMachineLetters(tiles, alph)
+	mls, err := tilemapping.ToRackLetters(tiles, alph)
 	if err != nil {
 		return err
 	}
